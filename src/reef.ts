@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { TANK, rng, sandHeight } from './tank';
 import { submerge, shared } from './water';
-import type { Obstacle } from './school';
+import type { Sphere } from './sim';
 
 export interface RockAssets { a: THREE.Mesh; b: THREE.Mesh; c: THREE.Mesh; d: THREE.Mesh; cliff: THREE.Mesh }
 
@@ -33,7 +33,7 @@ const ROCK_COLOR = /* glsl */ `
 
 export function createReef(rocks: RockAssets, sand: { map: THREE.Texture; normalMap: THREE.Texture }) {
   const group = new THREE.Group();
-  const obstacles: Obstacle[] = [];
+  const obstacles: Sphere[] = [];
   const rockMeshes: THREE.InstancedMesh[] = [];
 
   for (const key of Object.keys(rocks) as (keyof RockAssets)[]) {

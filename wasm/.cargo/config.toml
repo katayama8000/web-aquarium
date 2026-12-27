@@ -1,0 +1,6 @@
+[build]
+target = "wasm32-unknown-unknown"
+
+# Memory never grows, so the typed-array views held by JavaScript stay valid.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128", "-C", "link-arg=--initial-memory=8388608", "-C", "link-arg=--max-memory=8388608"]
