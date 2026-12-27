@@ -1,43 +1,85 @@
-# 大水槽
+# web-aquarium
 
-Three.js で作った、リアル寄りの大水槽です。幅 34 m・奥行 26 m の水槽に、サメ、マンタ、バラマンディ、
-イワシ 2,400 匹、タカサゴ、アジ、キイロハギ、ハタタテダイが泳いでいます。
+A realistic large aquarium in the browser, built with Three.js. Sharks, mantas, barramundi, 2,400 sardines,
+fusiliers, trevallies, yellow tangs and bannerfish swim in a tank 34 m wide and 26 m deep.
 
-```sh
-pnpm install
-pnpm dev      # 開発
-pnpm build    # dist/ に出力
-```
+Rendering runs on the GPU through Three.js. The swimming simulation is written in Rust and compiled to WebAssembly.
 
-視点は「観覧席」「水中」「サメを追う」の 3 つです。ドラッグで見回し、WASD / 矢印キーで移動します(水中は Q / E で上下)。
+## Requirements
 
-## 構成
-
-| ファイル | 内容 |
+| Tool | Needed for |
 | --- | --- |
-| `wasm/src/lib.rs` | 泳ぎの計算(Rust → WebAssembly)。群れ(Boids)、障害物・サメ・カメラの回避、旋回の限界と体の傾き |
-| `src/sim.ts` / `src/school.ts` | WASM との橋渡し / 群れごとの設定と、尾びれを波打たせるシェーダー |
-| `src/fish.ts` | 小型魚の形と模様をコードで生成 |
-| `src/water.ts` | 集光模様、水面、水中の光 |
-| `src/pipeline.ts` | 光の筋と水の色(ボリューム計算)、床の映り込み、仕上げ |
-| `src/reef.ts` | 岩、砂、サンゴ、泡 |
-| `src/hall.ts` / `src/view.ts` | 観覧室 / 視点操作 |
+| [Bun](https://bun.sh) 1.3 or later | Everything: installing packages, the dev server, builds and tests |
+| A browser with WebGL 2 and WebAssembly SIMD | Viewing. Current Chrome, Edge, Firefox and Safari all work |
+| [rustup](https://rustup.rs) | **Only for editing the Rust code** in `wasm/` |
 
-魚の数や速さは `src/main.ts` の `count` / `speed` で変えられます。
+You do not need Rust just to run the app, because the compiled `src/sim.wasm` is committed.
 
-## WASM
-
-ビルド済みの `src/sim.wasm` を同梱しているので、動かすだけなら Rust は不要です。Rust を編集するには
-[rustup](https://rustup.rs) が必要です。`pnpm dev` の実行中は `wasm/src/lib.rs` を保存すると自動で作り直し、ページを再読み込みします。
-作り直した `src/sim.wasm` も一緒にコミットしてください。手動で作り直すときは次のとおりです。
+To edit the Rust code, install rustup and add the WebAssembly target once:
 
 ```sh
-pnpm build:wasm
-pnpm test
+rustup toolchain install stable
+rustup target add wasm32-unknown-unknown --toolchain stable
 ```
 
-## 素材(すべて CC0)
+Rust from Homebrew alone is not enough, as it does not include this target. Having both installed is fine.
+The Rust build script needs a Unix-like shell (macOS, Linux or WSL).
 
-- サメ・マンタ・岩・砂: [Poly Haven](https://polyhaven.com)(bronze_shark_statue, bronze_ray_statue, rock_07, rock_09,
-  namaqualand_boulder_02 / 05, namaqualand_cliff_02, coast_sand_01)。像は台座を外して姿勢を直し、模様は付け直しています。
-- バラマンディ: [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BarramundiFish)(Microsoft)
+## Getting started
+
+```sh
+git clone https://github.com/katayama8000/web-aquarium.git
+cd web-aquarium
+bun install
+bun dev
+```
+
+Then open the URL it prints, usually http://localhost:5173.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `bun dev` | Starts the dev server. Saving a Rust file rebuilds the WebAssembly and reloads the page |
+| `bun run build` | Type-checks and builds to `dist/`. Note that `bun build` is a different command |
+| `bun run preview` | Serves the built `dist/` |
+| `bun test` | Tests the simulation |
+| `bun run build:wasm` | Rebuilds `src/sim.wasm` by hand (needs rustup) |
+
+After changing the Rust code, commit the rebuilt `src/sim.wasm` together with it.
+
+## Controls
+
+The buttons at the bottom switch between three views: the viewing hall (観覧席), under water (水中) and following
+a shark (サメを追う).
+
+| Input | Action |
+| --- | --- |
+| Drag | Look around, or circle the shark |
+| WASD / arrow keys | Walk or swim |
+| Q / E | Down / up (under water) |
+| Wheel | Move closer or further away |
+
+## Code
+
+| File | Contents |
+| --- | --- |
+| `wasm/src/lib.rs` | Swimming simulation: flocking, avoidance of rocks, sharks and the camera, turning limits, banking |
+| `src/sim.ts` | Bindings to the WebAssembly module |
+| `src/school.ts` | One species as an instanced mesh, and the shader that bends the bodies |
+| `src/fish.ts` | Shapes and patterns of the small fish, generated in code |
+| `src/water.ts` | Caustics, water surface and underwater light |
+| `src/pipeline.ts` | Light shafts, water colour, floor reflections and final image |
+| `src/reef.ts` | Rocks, sand, corals, bubbles |
+| `src/hall.ts` | Viewing hall |
+| `src/view.ts` | Camera and controls |
+| `src/main.ts` | Puts it together. Change `count` and `speed` here to adjust the fish |
+
+## Assets
+
+All third-party assets are CC0.
+
+- Sharks, mantas, rocks and sand: [Poly Haven](https://polyhaven.com) (bronze_shark_statue, bronze_ray_statue,
+  rock_07, rock_09, namaqualand_boulder_02, namaqualand_boulder_05, namaqualand_cliff_02, coast_sand_01).
+  The statues were taken off their stands, straightened and given new skin.
+- Barramundi: [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BarramundiFish) (Microsoft)
