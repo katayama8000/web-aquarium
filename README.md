@@ -1,5 +1,9 @@
 # web-aquarium
 
+**[Open the aquarium](https://katayama8000.github.io/web-aquarium/)**
+
+![An orca, sharks, mantas and schools of fish swimming in the tank](docs/aquarium.gif)
+
 A realistic large aquarium in the browser, built with Three.js. An orca, sharks, mantas, barramundi, 7,400 sardines,
 fusiliers, trevallies, yellow tangs and bannerfish swim in a tank 34 m wide and 26 m deep.
 
@@ -47,6 +51,11 @@ Then open the URL it prints, usually http://localhost:5173.
 | `bun run build:wasm` | Rebuilds `src/sim.wasm` by hand (needs rustup) |
 
 After changing the Rust code, commit the rebuilt `src/sim.wasm` together with it.
+
+## Deployment
+
+Every push to `main` is tested, built and published to GitHub Pages by `.github/workflows/deploy.yml`.
+Pull requests are tested and built only. The workflow uses the committed `src/sim.wasm` and does not compile Rust.
 
 ## Controls
 

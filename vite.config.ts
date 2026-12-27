@@ -35,6 +35,7 @@ function rebuildWasm(): Plugin {
 }
 
 export default defineConfig({
+  base: './', // also works below a path, as on GitHub Pages
   plugins: [rebuildWasm()],
   server: { watch: { ignored: ['**/wasm/target/**'] } },
 });
