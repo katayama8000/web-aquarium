@@ -4,9 +4,9 @@ Three.js で作った、リアル寄りの大水槽です。幅 34 m・奥行 26
 イワシ 2,400 匹、タカサゴ、アジ、キイロハギ、ハタタテダイが泳いでいます。
 
 ```sh
-npm install
-npm run dev      # 開発
-npm run build    # dist/ に出力
+pnpm install
+pnpm dev      # 開発
+pnpm build    # dist/ に出力
 ```
 
 視点は「観覧席」「水中」「サメを追う」の 3 つです。ドラッグで見回し、WASD / 矢印キーで移動します(水中は Q / E で上下)。
