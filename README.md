@@ -1,6 +1,6 @@
 # web-aquarium
 
-A realistic large aquarium in the browser, built with Three.js. Sharks, mantas, barramundi, 2,400 sardines,
+A realistic large aquarium in the browser, built with Three.js. An orca, sharks, mantas, barramundi, 7,400 sardines,
 fusiliers, trevallies, yellow tangs and bannerfish swim in a tank 34 m wide and 26 m deep.
 
 Rendering runs on the GPU through Three.js. The swimming simulation is written in Rust and compiled to WebAssembly.
@@ -50,12 +50,12 @@ After changing the Rust code, commit the rebuilt `src/sim.wasm` together with it
 
 ## Controls
 
-The buttons at the bottom switch between three views: the viewing hall (観覧席), under water (水中) and following
-a shark (サメを追う).
+The buttons at the bottom switch between four views: the viewing hall (観覧席), under water (水中), and following
+a shark (サメを追う) or the orca (シャチを追う).
 
 | Input | Action |
 | --- | --- |
-| Drag | Look around, or circle the shark |
+| Drag | Look around, or circle the animal |
 | WASD / arrow keys | Walk or swim |
 | Q / E | Down / up (under water) |
 | Wheel | Move closer or further away |
@@ -68,6 +68,7 @@ a shark (サメを追う).
 | `src/sim.ts` | Bindings to the WebAssembly module |
 | `src/school.ts` | One species as an instanced mesh, and the shader that bends the bodies |
 | `src/fish.ts` | Shapes and patterns of the small fish, generated in code |
+| `src/orca.ts` | Shape and markings of the orca, generated in code |
 | `src/water.ts` | Caustics, water surface and underwater light |
 | `src/pipeline.ts` | Light shafts, water colour, floor reflections and final image |
 | `src/reef.ts` | Rocks, sand, corals, bubbles |

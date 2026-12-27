@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 import { TANK, sandHeight } from './tank';
 
-export type Mode = 'hall' | 'dive' | 'follow';
+export type Mode = 'hall' | 'dive' | 'follow' | 'orca';
 export const HINTS: Record<Mode, string> = {
   hall: 'ドラッグで見回す ・ WASD / 矢印キーで歩く ・ ホイールで近づく',
   dive: 'ドラッグで見回す ・ WASD / 矢印キーで泳ぐ ・ Q / E で上下',
   follow: 'ドラッグで回り込む ・ ホイールで距離を変える',
+  orca: 'ドラッグで回り込む ・ ホイールで距離を変える',
 };
 
-/** Hall walk, free dive and shark chase, with smooth flights between them. */
+/** Hall walk, free dive and animal chase, with smooth flights between them. */
 export class View {
   mode: Mode = 'hall';
   private pos = new THREE.Vector3(0, 1.65, 12.5);
@@ -29,7 +30,7 @@ export class View {
       if (e.pointerId !== id) return;
       const dx = (e.clientX - x) * 0.0032, dy = (e.clientY - y) * 0.0032;
       x = e.clientX; y = e.clientY;
-      if (this.mode === 'follow') {
+      if (this.chasing) {
         this.orbit.yaw -= dx;
         this.orbit.pitch = clamp(this.orbit.pitch + dy, -0.5, 1);
       } else {
@@ -43,13 +44,15 @@ export class View {
     el.addEventListener('wheel', (e) => {
       e.preventDefault();
       const k = clamp(e.deltaY, -100, 100);
-      if (this.mode === 'follow') this.orbit.dist = clamp(this.orbit.dist * (1 + k * 0.0015), 2.2, 9);
+      if (this.chasing) this.orbit.dist = clamp(this.orbit.dist * (1 + k * 0.0015), 2.2, 13);
       else this.vel.addScaledVector(DIR.set(0, 0, 1).applyQuaternion(this.camera.quaternion), k * 0.02);
     }, { passive: false });
     addEventListener('keydown', (e) => { if (!e.metaKey && !e.ctrlKey && !e.altKey) this.keys.add(e.code); });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
   }
+
+  private get chasing() { return this.mode === 'follow' || this.mode === 'orca'; }
 
   set(mode: Mode) {
     if (mode === this.mode) return;
@@ -60,13 +63,14 @@ export class View {
     this.vel.set(0, 0, 0);
     this.chaseYaw = null;
     this.yaw = 0;
+    this.orbit.dist = mode === 'orca' ? 8.5 : 4.2;
     if (mode === 'hall') { this.pos.set(0, 1.65, 12.5); this.pitch = 0.13; }
     if (mode === 'dive') { this.pos.set(0, 2.6, -2.6); this.pitch = 0.14; }
   }
 
   update(t: number, dt: number) {
     const target = V1;
-    if (this.mode === 'follow') {
+    if (this.chasing) {
       const heading = Math.atan2(this.subject.d.x, this.subject.d.z);
       this.chaseYaw ??= heading;
       this.chaseYaw += wrap(heading - this.chaseYaw) * Math.min(1, dt * 0.9);

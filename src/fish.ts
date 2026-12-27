@@ -24,7 +24,7 @@ export const step = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-function sampleProfile(p: FishShape['profile'], s: number): [number, number, number] {
+export function sampleProfile(p: FishShape['profile'], s: number): [number, number, number] {
   let i = 0;
   while (i < p.length - 2 && s > p[i + 1][0]) i++;
   const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)];
@@ -43,7 +43,7 @@ function alongLine(pts: P2[], t: number): P2 {
   return [lerp(pts[i][0], pts[i + 1][0], f - i), lerp(pts[i][1], pts[i + 1][1], f - i)];
 }
 
-function grid(cols: number, rows: number, at: (u: number, v: number) => { p: number[]; uv: P2 }) {
+export function grid(cols: number, rows: number, at: (u: number, v: number) => { p: number[]; uv: P2 }) {
   const pos: number[] = [], uv: number[] = [], idx: number[] = [];
   for (let i = 0; i <= cols; i++)
     for (let j = 0; j <= rows; j++) {
