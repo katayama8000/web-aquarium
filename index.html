@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>大水槽</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23053a5c'/><path d='M5 16q8-9 16 0l6-5v10l-6-5q-8 9-16 0' fill='%23cfe6f2'/></svg>" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="view" aria-label="大水槽の3D映像"></canvas>
+    <div id="loading" role="status">水槽を準備しています… <span id="progress">0%</span></div>
+    <nav id="modes" aria-label="視点">
+      <button data-mode="hall" aria-pressed="true">観覧席</button>
+      <button data-mode="dive" aria-pressed="false">水中</button>
+      <button data-mode="follow" aria-pressed="false">サメを追う</button>
+    </nav>
+    <p id="hint"></p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

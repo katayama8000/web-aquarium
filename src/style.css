@@ -1,0 +1,21 @@
+html, body { margin: 0; height: 100%; background: #00060c; overflow: hidden; }
+body { font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; color: #cfe6f2; }
+#view { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#view:active { cursor: grabbing; }
+#loading {
+  position: fixed; inset: 0; display: grid; place-content: center; text-align: center;
+  background: #00060c; font-size: 15px; transition: opacity 1.4s; font-variant-numeric: tabular-nums;
+}
+#loading.done { opacity: 0; pointer-events: none; }
+#modes, #hint { transition: opacity .6s; }
+#modes { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 4px; }
+#modes button {
+  font: inherit; font-size: 14px; color: #cfe6f2; background: rgb(0 14 26 / .55); white-space: nowrap;
+  border: 0; border-radius: 6px; padding: 11px 18px; cursor: pointer;
+}
+#modes button:hover { background: rgb(20 60 90 / .7); }
+#modes button[aria-pressed="true"] { background: #cfe6f2; color: #04202f; }
+#modes button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#hint { position: fixed; left: 0; right: 0; bottom: 74px; margin: 0; text-align: center; font-size: 13px; opacity: .75; pointer-events: none; }
+body.idle #modes, body.idle #hint { opacity: 0; }
+body.idle #modes:focus-within { opacity: 1; }
