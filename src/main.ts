@@ -105,7 +105,7 @@ async function start() {
         diffuseColor.rgb *= 1. - .75 * g; } }`, { roughness: 0.5, normalScale: new THREE.Vector2(0.35, 0.35) });
 
   const mantas = animal(manta, {
-    count: 2, length: 3.6, vary: 0.12, speed: 0.8, turn: 0.38, amp: 0.2, stride: 0.72, style: 'manta', glide: 0.55, clearance: 1.5,
+    count: 3, length: 3.6, vary: 0.12, speed: 0.8, turn: 0.38, amp: 0.2, stride: 0.72, style: 'manta', glide: 0.55, clearance: 1.5,
     goalWeight: 1.6, goalRadius: 3,
     goal: (t, i, o) => {
       const k = t * 0.075 + i * 2.7 + 2;
@@ -124,24 +124,27 @@ async function start() {
       diffuseColor.rgb = mix(ventral, dorsal, top); }`, { roughness: 0.42 });
 
   animal(barramundi, {
-    count: 9, length: 0.95, vary: 0.2, speed: 0.38, turn: 0.9, amp: 0.06, stride: 0.62, glide: 0.7, goalWeight: 0.9, goalRadius: 3,
+    count: 16, length: 0.95, vary: 0.2, speed: 0.38, turn: 0.9, amp: 0.06, stride: 0.62, glide: 0.7, goalWeight: 0.9, goalRadius: 3,
     goal: (t, i, o) => { const k = t * 0.05 * (i % 2 ? 1 : -1) + i * 2.4; o.set(Math.cos(k) * (6 + (i % 3) * 2.5), 1.9 + (i % 4) * 0.7, -7.5 + Math.sin(k * 1.3) * 5.5); },
   }, `diffuseColor.rgb *= 1.5;`, { roughness: 0.4, metalness: 0.25 });
 
-  fish(SARDINE, {
-    count: 2400, length: 0.27, vary: 0.12, speed: 1.0, turn: 3.4, amp: 0.075, stride: 0.75, goalWeight: 1.1, goalRadius: 3.6, swirl: 0.75, clearance: 0.6,
-    flock: { range: 0.75, separate: 1.7, align: 1.5, cohere: 0.4 },
-    goal: (t, _i, o) => o.set(Math.sin(t * 0.075 + 0.35) * 7, 4.6 + Math.sin(t * 0.11) * 1.3, -6.6 + Math.cos(t * 0.06) * 2),
-  }, { roughness: 0.27, metalness: 0.72 });
+  const sardines = (count: number, goalRadius: number, swirl: number, goal: SchoolOptions['goal']) =>
+    fish(SARDINE, {
+      count, length: 0.27, vary: 0.12, speed: 1.0, turn: 3.4, amp: 0.075, stride: 0.75, goalWeight: 1.1, goalRadius, swirl, clearance: 0.6,
+      flock: { range: 0.75, separate: 1.7, align: 1.5, cohere: 0.4 }, goal,
+    }, { roughness: 0.27, metalness: 0.72 });
+  // one big ball near the glass and a smaller one, circling the other way, further back
+  sardines(4600, 5.2, 0.75, (t, _i, o) => o.set(Math.sin(t * 0.075 + 0.35) * 7, 4.8 + Math.sin(t * 0.11) * 1.2, -7 + Math.cos(t * 0.06) * 2));
+  sardines(2800, 4.4, -0.75, (t, _i, o) => o.set(Math.sin(t * 0.068 + 3.6) * 9, 6.2 + Math.sin(t * 0.09 + 2) * 1.2, -11.5 + Math.cos(t * 0.05) * 2.5));
 
   fish(FUSILIER, {
-    count: 200, length: 0.42, vary: 0.15, speed: 0.8, turn: 2.4, amp: 0.07, stride: 0.7, goalWeight: 0.9, goalRadius: 3.2,
+    count: 650, length: 0.42, vary: 0.15, speed: 0.8, turn: 2.4, amp: 0.07, stride: 0.7, goalWeight: 0.9, goalRadius: 4,
     flock: { range: 0.95, separate: 1.35, align: 1.3, cohere: 0.5 },
     goal: (t, _i, o) => o.set(Math.cos(t * 0.1 + 2.4) * 9.5, 3 + Math.sin(t * 0.13) * 1.2, -8 + Math.sin(t * 0.1 + 2.4) * 5.5),
   }, { roughness: 0.4, metalness: 0.2 });
 
   fish(TREVALLY, {
-    count: 56, length: 0.85, vary: 0.2, speed: 0.95, turn: 1.7, amp: 0.06, stride: 0.72, wave: [0.8, 0.06], goalWeight: 1, goalRadius: 3.5,
+    count: 110, length: 0.85, vary: 0.2, speed: 0.95, turn: 1.7, amp: 0.06, stride: 0.72, wave: [0.8, 0.06], goalWeight: 1, goalRadius: 3.5,
     flock: { range: 0.98, separate: 1.05, align: 1.4, cohere: 0.45 },
     goal: (t, _i, o) => o.set(Math.cos(-t * 0.09 + 0.4) * 9, 5.8 + Math.sin(t * 0.1 + 1) * 1.3, -9 + Math.sin(-t * 0.09 + 0.4) * 6),
   }, { roughness: 0.33, metalness: 0.5 });
@@ -151,11 +154,11 @@ async function start() {
     o.set(s * 8.4 + Math.cos(k) * spread, y + 1.1 * Math.sin(i * 1.9 + t * 0.12), (s < 0 ? -6.6 : -8.6) + Math.sin(k) * spread * 0.8);
   };
   fish(TANG, {
-    count: 46, length: 0.32, vary: 0.2, speed: 0.33, turn: 2.2, amp: 0.05, stride: 0.55, glide: 0.5, goalWeight: 0.8, goalRadius: 1.6,
+    count: 100, length: 0.32, vary: 0.2, speed: 0.33, turn: 2.2, amp: 0.05, stride: 0.55, glide: 0.5, goalWeight: 0.8, goalRadius: 1.6,
     flock: { range: 0.8, separate: 1.5, align: 0.5, cohere: 0.2 }, goal: reefHome(2.4, 3.4),
   }, { roughness: 0.55 });
   fish(BANNER, {
-    count: 26, length: 0.36, vary: 0.15, speed: 0.36, turn: 2, amp: 0.05, stride: 0.55, glide: 0.5, goalWeight: 0.8, goalRadius: 1.6,
+    count: 60, length: 0.36, vary: 0.15, speed: 0.36, turn: 2, amp: 0.05, stride: 0.55, glide: 0.5, goalWeight: 0.8, goalRadius: 1.6,
     flock: { range: 0.9, separate: 1.4, align: 0.8, cohere: 0.4 }, goal: reefHome(3.4, 3),
   }, { roughness: 0.55 });
 

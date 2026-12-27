@@ -1,6 +1,6 @@
 # web-aquarium
 
-A realistic large aquarium in the browser, built with Three.js. Sharks, mantas, barramundi, 2,400 sardines,
+A realistic large aquarium in the browser, built with Three.js. Sharks, mantas, barramundi, 7,400 sardines,
 fusiliers, trevallies, yellow tangs and bannerfish swim in a tank 34 m wide and 26 m deep.
 
 Rendering runs on the GPU through Three.js. The swimming simulation is written in Rust and compiled to WebAssembly.

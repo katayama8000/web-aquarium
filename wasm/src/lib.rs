@@ -70,6 +70,9 @@ pub struct School {
     swim: Vec<[f32; 4]>,
     matrix: Vec<[f32; 16]>,
     next: Vec<u32>,
+    /// last flocking force; half of the school refreshes it each step
+    social: Vec<[f32; 3]>,
+    step: usize,
 }
 
 fn sand(x: f32, z: f32) -> f32 {
@@ -107,8 +110,9 @@ impl School {
         }
     }
 
-    /// Adds separation, alignment and cohesion to the wanted direction `f`.
-    fn flock(&self, i: usize, head: &[u32], f: &mut [f32; 3]) {
+    /// Separation, alignment and cohesion.
+    fn flock(&self, i: usize, head: &[u32]) -> [f32; 3] {
+        let mut f = [0.0f32; 3];
         let q = &self.params;
         let [px, py, pz] = self.pos[i];
         let (range, sep) = (q.range, self.size[i] * q.separate);
@@ -165,6 +169,7 @@ impl School {
                 f[v] += a[v] / n * q.align + c[v] / n / range * q.cohere;
             }
         }
+        f
     }
 
     fn update(&mut self, t: f32, dt: f32, head: &mut [u32], obstacles: &[Sphere], threats: &[Sphere]) {
@@ -194,7 +199,13 @@ impl School {
             f[2] += gz * pull + gx / gd * q.swirl;
 
             if flocking {
-                self.flock(i, head, &mut f);
+                // the first step has no earlier force to reuse; i / 2 keeps both scan directions in each half
+                if self.step == 0 || (i / 2 + self.step) % 2 == 0 {
+                    self.social[i] = self.flock(i, head);
+                }
+                for v in 0..3 {
+                    f[v] += self.social[i][v];
+                }
             }
 
             // a little individual will
@@ -287,6 +298,7 @@ impl School {
                 p[0], p[1], p[2], 1.0,
             ];
         }
+        self.step = self.step.wrapping_add(1);
     }
 }
 
@@ -329,6 +341,8 @@ pub extern "C" fn school_new(count: usize) -> *mut School {
         swim: vec![[0.0; 4]; count],
         matrix: vec![[0.0; 16]; count],
         next: vec![NONE; count],
+        social: vec![[0.0; 3]; count],
+        step: 0,
     }))
 }
 
