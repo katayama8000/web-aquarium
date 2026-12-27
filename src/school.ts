@@ -27,7 +27,7 @@ export interface SchoolOptions {
   wave?: [number, number];
   /** how far above the sand it stays */
   clearance?: number;
-  style?: 'fish' | 'manta';
+  style?: 'fish' | 'manta' | 'whale';
   /** probability-like factor for pausing the tail beat and gliding */
   glide?: number;
 }
@@ -39,6 +39,16 @@ vec3 deform(vec3 p) {
   float env = ${head.toFixed(3)} + ${(1 - head).toFixed(3)} * s * s;
   p.x += aSwim.y * env * sin(${(k * Math.PI * 2).toFixed(3)} * s - aSwim.x);
   p.x += aSwim.z * .5 * p.z * p.z; // the body follows the curve it swims
+  return p;
+}`;
+/** Whales beat their flukes up and down instead of sideways. */
+const WHALE_DEFORM = /* glsl */ `
+attribute vec4 aSwim;
+vec3 deform(vec3 p) {
+  float s = .5 - p.z;
+  float env = .06 + .94 * s * s * s;
+  p.y += aSwim.y * env * sin(3.6 * s - aSwim.x);
+  p.x += aSwim.z * .42 * p.z * p.z;
   return p;
 }`;
 const MANTA_DEFORM = /* glsl */ `
@@ -83,7 +93,7 @@ export class School {
 
     // the GPU attributes read straight from the simulation's memory
     const wave = opt.wave ?? [0.95, 0.18];
-    const deform = manta ? MANTA_DEFORM : FISH_DEFORM(wave[0], wave[1]);
+    const deform = manta ? MANTA_DEFORM : opt.style === 'whale' ? WHALE_DEFORM : FISH_DEFORM(wave[0], wave[1]);
     const g = geometry.clone();
     this.swim = new THREE.InstancedBufferAttribute(state.swim, 4).setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('aSwim', this.swim);

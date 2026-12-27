@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BANNER, createFish, FUSILIER, SARDINE, TANG, TREVALLY, type FishShape } from './fish';
 import { createHall } from './hall';
+import { createOrca, ORCA_COLOR } from './orca';
 import { createPipeline } from './pipeline';
 import { createParticles, createReef } from './reef';
 import { School, type SchoolOptions } from './school';
@@ -123,6 +124,15 @@ async function start() {
       for (int i=0;i<5;i++) ventral *= 1. - .6 * smoothstep(.004,.0015, abs(vLocal.z - .10 + float(i)*.021 + w*.12)) * smoothstep(.02,.03,w) * smoothstep(.085,.075,w);
       diffuseColor.rgb = mix(ventral, dorsal, top); }`, { roughness: 0.42 });
 
+  const orca = add(new School(sim, createOrca(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, side: THREE.DoubleSide }), {
+    count: 1, length: 7, vary: 0, speed: 1.5, turn: 0.5, amp: 0.085, stride: 0.6, style: 'whale', glide: 0.45, clearance: 2,
+    goalWeight: 2, goalRadius: 3,
+    goal: (t, _i, o) => {
+      const k = t * 0.15 + 2.6;
+      o.set(Math.cos(k) * 10, 6.1 + 0.9 * Math.sin(t * 0.08), -10.5 + Math.sin(k) * 6.4);
+    },
+  }, ORCA_COLOR, 77));
+
   animal(barramundi, {
     count: 16, length: 0.95, vary: 0.2, speed: 0.38, turn: 0.9, amp: 0.06, stride: 0.62, glide: 0.7, goalWeight: 0.9, goalRadius: 3,
     goal: (t, i, o) => { const k = t * 0.05 * (i % 2 ? 1 : -1) + i * 2.4; o.set(Math.cos(k) * (6 + (i % 3) * 2.5), 1.9 + (i % 4) * 0.7, -7.5 + Math.sin(k * 1.3) * 5.5); },
@@ -200,18 +210,32 @@ async function start() {
   const threats: Sphere[] = [...Array(sharks.opt.count)].map(() => ({ x: 0, y: 0, z: 0, r: 2.6 }));
   // small fish also keep clear of a diver, so none swims through the lens
   const diver: Sphere = { x: 0, y: 0, z: 0, r: 1.5 };
-  const avoid = [...threats, diver];
-  const none: Sphere[] = [];
+  // the orca scares everything, from its head to its tail
+  const orcaParts: Sphere[] = [0, 1].map(() => ({ x: 0, y: 0, z: 0, r: 4 }));
+  const avoid = [...threats, diver, ...orcaParts];
+  const clearOfOrca: Sphere = { x: 0, y: 0, z: 0, r: 3.5 };
+  const forOrca = [clearOfOrca];
+  // sharks and mantas turn slowly, so they must give way earlier
+  const wideBerth: Sphere[] = orcaParts.map((p) => ({ ...p, r: 6.5 }));
   const large = new Set([sharks, mantas]);
   let time = 0;
-  const at = new THREE.Vector3();
+  const at = new THREE.Vector3(), ahead = new THREE.Vector3();
   const simulate = (dt: number) => {
     time += dt;
-    Object.assign(diver, { x: camera.position.x, y: camera.position.y, z: camera.position.z });
-    for (const s of schools) s.update(time, dt, large.has(s) ? none : avoid);
+    const eye = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    Object.assign(diver, eye);
+    Object.assign(clearOfOrca, eye);
+    for (const s of schools) s.update(time, dt, s === orca ? forOrca : large.has(s) ? wideBerth : avoid);
     threats.forEach((h, i) => {
       sharks.position(i, at);
       h.x = at.x; h.y = at.y; h.z = at.z;
+    });
+    orca.position(0, at);
+    orca.heading(0, ahead);
+    orcaParts.forEach((h, i) => {
+      const d = (i ? -0.12 : 0.28) * orca.opt.length;
+      h.x = at.x + ahead.x * d; h.y = at.y + ahead.y * d; h.z = at.z + ahead.z * d;
+      Object.assign(wideBerth[i], { x: h.x, y: h.y, z: h.z });
     });
   };
   // let the schools take shape before the curtain opens
@@ -224,8 +248,9 @@ async function start() {
     const dt = Math.min(real, 1 / 20);
     simulate(dt);
     shared.uTime.value = time;
-    sharks.position(0, subject.p);
-    sharks.heading(0, subject.d);
+    const star = view.mode === 'orca' ? orca : sharks;
+    star.position(0, subject.p);
+    star.heading(0, subject.d);
     view.update(time, dt);
     caustics.render(renderer);
     composer.render(dt);

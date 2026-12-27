@@ -178,7 +178,7 @@ impl School {
         if flocking {
             self.build_grid(head);
         }
-        let margin = 0.5 + q.length * 0.9;
+        let margin = (0.5 + q.length * 0.9).min(3.6);
         let wall = |d: f32| if d < margin { ((margin - d) / margin).powi(2) * 5.0 } else { 0.0 };
 
         for i in 0..self.pos.len() {
