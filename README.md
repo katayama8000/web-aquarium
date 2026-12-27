@@ -4,9 +4,9 @@ Three.js で作った、リアル寄りの大水槽です。幅 34 m・奥行 26
 イワシ 2,400 匹、タカサゴ、アジ、キイロハギ、ハタタテダイが泳いでいます。
 
 ```sh
-pnpm install
-pnpm dev      # 開発
-pnpm build    # dist/ に出力
+bun install
+bun dev          # 開発
+bun run build    # dist/ に出力
 ```
 
 視点は「観覧席」「水中」「サメを追う」の 3 つです。ドラッグで見回し、WASD / 矢印キーで移動します(水中は Q / E で上下)。
@@ -28,12 +28,12 @@ pnpm build    # dist/ に出力
 ## WASM
 
 ビルド済みの `src/sim.wasm` を同梱しているので、動かすだけなら Rust は不要です。Rust を編集するには
-[rustup](https://rustup.rs) が必要です。`pnpm dev` の実行中は `wasm/src/lib.rs` を保存すると自動で作り直し、ページを再読み込みします。
+[rustup](https://rustup.rs) が必要です。`bun dev` の実行中は `wasm/src/lib.rs` を保存すると自動で作り直し、ページを再読み込みします。
 作り直した `src/sim.wasm` も一緒にコミットしてください。手動で作り直すときは次のとおりです。
 
 ```sh
-pnpm build:wasm
-pnpm test
+bun run build:wasm
+bun test
 ```
 
 ## 素材(すべて CC0)
