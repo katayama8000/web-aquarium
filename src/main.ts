@@ -4,7 +4,9 @@ import { BANNER, createFish, FUSILIER, SARDINE, TANG, TREVALLY, type FishShape }
 import { createHall } from './hall';
 import { createPipeline } from './pipeline';
 import { createParticles, createReef } from './reef';
-import { School, type SchoolOptions, type Threat } from './school';
+import { School, type SchoolOptions } from './school';
+import { Simulation, type Sphere } from './sim';
+import simUrl from './sim.wasm?url';
 import { SUN_DIR, TANK } from './tank';
 import { HINTS, View, type Mode } from './view';
 import { Caustics, createSurface, shared, waterEnvironment } from './water';
@@ -33,6 +35,10 @@ async function start() {
     mesh.geometry.applyMatrix4(mesh.matrixWorld);
     return mesh;
   };
+  const simulation = fetch(simUrl).then(async (r) => {
+    if (!r.ok) throw new Error(`sim.wasm: ${r.status}`);
+    return Simulation.load(await r.arrayBuffer());
+  });
   const [shark, manta, barramundi, a, b, c, d, cliff, map, normalMap] = await Promise.all([
     ...['shark', 'manta', 'barramundi', 'rock_a', 'rock_b', 'rock_c', 'rock_d', 'cliff'].map(model),
     tex.loadAsync(`${base}textures/sand_diff.webp`),
@@ -63,16 +69,18 @@ async function start() {
   scene.add(reef.group, createSurface(), createHall(), ...particles);
 
   // --- animals ---
+  const sim = await simulation;
+  sim.setObstacles(reef.obstacles);
   const TAU = Math.PI * 2;
   const schools: School[] = [];
   const add = (s: School) => { schools.push(s); scene.add(s.mesh); return s; };
   const animal = (mesh: THREE.Mesh, opt: SchoolOptions, color?: string, mat: THREE.MeshStandardMaterialParameters = {}) => {
     const old = mesh.material as THREE.MeshStandardMaterial;
-    return add(new School(mesh.geometry, new THREE.MeshStandardMaterial({ map: old.map, normalMap: old.normalMap, roughness: 0.55, ...mat }), opt, color, schools.length + 1));
+    return add(new School(sim, mesh.geometry, new THREE.MeshStandardMaterial({ map: old.map, normalMap: old.normalMap, roughness: 0.55, ...mat }), opt, color, schools.length + 1));
   };
   const fish = (shape: FishShape, opt: SchoolOptions, mat: THREE.MeshStandardMaterialParameters) => {
     const f = createFish(shape);
-    return add(new School(f.geometry, new THREE.MeshStandardMaterial({ map: f.map, bumpMap: f.bumpMap, bumpScale: 0.6, side: THREE.DoubleSide, ...mat }), opt, undefined, schools.length + 1));
+    return add(new School(sim, f.geometry, new THREE.MeshStandardMaterial({ map: f.map, bumpMap: f.bumpMap, bumpScale: 0.6, side: THREE.DoubleSide, ...mat }), opt, undefined, schools.length + 1));
   };
 
   const sharks = animal(shark, {
@@ -186,16 +194,22 @@ async function start() {
   addEventListener('resize', resize);
   resize();
 
-  const threats: Threat[] = [...Array(sharks.opt.count)].map(() => ({ p: new THREE.Vector3(), r: 2.6 }));
+  const threats: Sphere[] = [...Array(sharks.opt.count)].map(() => ({ x: 0, y: 0, z: 0, r: 2.6 }));
   // small fish also keep clear of a diver, so none swims through the lens
-  const diver: Threat = { p: camera.position, r: 1.5 };
+  const diver: Sphere = { x: 0, y: 0, z: 0, r: 1.5 };
   const avoid = [...threats, diver];
+  const none: Sphere[] = [];
   const large = new Set([sharks, mantas]);
   let time = 0;
+  const at = new THREE.Vector3();
   const simulate = (dt: number) => {
     time += dt;
-    for (const s of schools) s.update(time, dt, reef.obstacles, large.has(s) ? [] : avoid);
-    threats.forEach((h, i) => sharks.position(i, h.p));
+    Object.assign(diver, { x: camera.position.x, y: camera.position.y, z: camera.position.z });
+    for (const s of schools) s.update(time, dt, large.has(s) ? none : avoid);
+    threats.forEach((h, i) => {
+      sharks.position(i, at);
+      h.x = at.x; h.y = at.y; h.z = at.z;
+    });
   };
   // let the schools take shape before the curtain opens
   for (let i = 0; i < 360; i++) simulate(1 / 20);
