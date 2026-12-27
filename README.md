@@ -27,8 +27,9 @@ pnpm build    # dist/ に出力
 
 ## WASM
 
-ビルド済みの `src/sim.wasm` を同梱しているので、動かすだけなら Rust は不要です。`wasm/src/lib.rs` を変えたら
-作り直してコミットします(要 [rustup](https://rustup.rs))。
+ビルド済みの `src/sim.wasm` を同梱しているので、動かすだけなら Rust は不要です。Rust を編集するには
+[rustup](https://rustup.rs) が必要です。`pnpm dev` の実行中は `wasm/src/lib.rs` を保存すると自動で作り直し、ページを再読み込みします。
+作り直した `src/sim.wasm` も一緒にコミットしてください。手動で作り直すときは次のとおりです。
 
 ```sh
 pnpm build:wasm

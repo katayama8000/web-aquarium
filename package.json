@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:wasm": "cd wasm && rustup run stable cargo build --release && cp target/wasm32-unknown-unknown/release/sim.wasm ../src/sim.wasm",
+    "build:wasm": "cd wasm && RUSTC=$(rustup which rustc) $(rustup which cargo) build --release && cp target/wasm32-unknown-unknown/release/sim.wasm ../src/sim.wasm",
     "test": "node --test test/*.test.ts",
     "preview": "vite preview"
   },
